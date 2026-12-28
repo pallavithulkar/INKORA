@@ -36,7 +36,8 @@
     menuToggle.addEventListener('click', () => {
       const open = menuToggle.classList.toggle('is-open');
       mobileMenu.classList.toggle('is-open', open);
-      menuToggle.setAttribute('aria-expanded', open);
+      menuToggle.setAttribute('aria-expanded', String(open));
+      mobileMenu.setAttribute('aria-hidden', String(!open));
       document.body.style.overflow = open ? 'hidden' : '';
     });
 
@@ -46,6 +47,7 @@
         menuToggle.classList.remove('is-open');
         mobileMenu.classList.remove('is-open');
         menuToggle.setAttribute('aria-expanded', 'false');
+        mobileMenu.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
       });
     });
@@ -55,6 +57,8 @@
       if (e.key === 'Escape' && mobileMenu.classList.contains('is-open')) {
         menuToggle.classList.remove('is-open');
         mobileMenu.classList.remove('is-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        mobileMenu.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
         menuToggle.focus();
       }
@@ -396,8 +400,12 @@
 
     chips.forEach(chip => {
       chip.addEventListener('click', () => {
-        chips.forEach(c => c.classList.remove('is-active'));
+        chips.forEach(c => {
+          c.classList.remove('is-active');
+          c.setAttribute('aria-selected', 'false');
+        });
         chip.classList.add('is-active');
+        chip.setAttribute('aria-selected', 'true');
         const filter = chip.dataset.filter;
 
         cards.forEach(card => {
@@ -426,7 +434,8 @@
 
       // Clear previous errors
       form.querySelectorAll('.form-field').forEach(f => f.classList.remove('has-error'));
-      const success = form.querySelector('.form-success');
+      const formWrap = form.closest('.contact-form-wrap') || form.parentElement;
+      const success = formWrap ? formWrap.querySelector('.form-success') : null;
       if (success) success.classList.remove('is-visible');
 
       let valid = true;
@@ -441,10 +450,18 @@
         } else if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
           valid = false;
           if (parent) parent.classList.add('has-error');
-        } else if (field.type === 'tel' && value && !/^[+\d\s\-().]{7,20}$/.test(value)) {
-          // Allow empty or valid phone
         }
       });
+
+      const phoneField = form.querySelector('input[type="tel"]');
+      if (phoneField) {
+        const phoneVal = phoneField.value.trim();
+        if (phoneVal && !/^[+\d\s\-().]{7,20}$/.test(phoneVal)) {
+          valid = false;
+          const parent = phoneField.closest('.form-field');
+          if (parent) parent.classList.add('has-error');
+        }
+      }
 
       if (!valid) {
         const firstError = form.querySelector('.form-field.has-error input, .form-field.has-error textarea, .form-field.has-error select');
