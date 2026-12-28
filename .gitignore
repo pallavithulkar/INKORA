@@ -37,3 +37,9 @@ $RECYCLE.BIN/
 *.log
 *.tmp
 *.bak
+
+# Local Agent Skills & private OS shortcuts
+.agents/
+.claude/
+skills-lock.json
+*.lnk
